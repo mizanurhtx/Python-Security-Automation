@@ -1,0 +1,10 @@
+{"timestamp": "2026-11-30T08:00:00Z", "event": "auth_failure", "username": "jdoe", "source_ip": "203.0.113.10", "destination": "vpn-gw-01", "auth_method": "password"}
+{"timestamp": "2026-11-30T08:01:00Z", "event": "auth_failure", "username": "jdoe", "source_ip": "203.0.113.10", "destination": "vpn-gw-01", "auth_method": "password"}
+{"timestamp": "2026-11-30T08:02:00Z", "event": "auth_failure", "username": "jdoe", "source_ip": "203.0.113.10", "destination": "vpn-gw-01", "auth_method": "password"}
+{"timestamp": "2026-11-30T08:03:00Z", "event": "auth_failure", "username": "jdoe", "source_ip": "203.0.113.10", "destination": "vpn-gw-01", "auth_method": "password"}
+{"timestamp": "2026-11-30T08:04:00Z", "event": "auth_failure", "username": "jdoe", "source_ip": "203.0.113.10", "destination": "vpn-gw-01", "auth_method": "password"}
+{"timestamp": "2026-11-30T08:05:00Z", "event": "auth_failure", "username": "jdoe", "source_ip": "203.0.113.10", "destination": "vpn-gw-01", "auth_method": "password"}
+{"timestamp": "2026-11-30T08:06:00Z", "event": "auth_success", "username": "jdoe", "source_ip": "203.0.113.10", "destination": "vpn-gw-01", "auth_method": "password"}
+{"timestamp": "2026-11-30T10:00:00Z", "event": "auth_success", "username": "asmith", "source_ip": "192.0.2.5", "destination": "vpn-gw-01", "auth_method": "mfa-push"}
+{"timestamp": "2026-11-30T10:01:00Z", "event": "auth_success", "username": "asmith", "source_ip": "192.0.2.5", "destination": "mail-01", "auth_method": "mfa-push"}
+{"timestamp": "2026-11-30T03:12:00Z", "event": "auth_success", "username": "ops-admin", "source_ip": "198.51.100.44", "destination": "jump-host-01", "auth_method": "password"}

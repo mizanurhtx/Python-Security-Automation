@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Baselines and generated output (keep examples out of git)
+*.baseline.json
+*.sha256
+output/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# caches
+.pytest_cache/
+.ruff_cache/

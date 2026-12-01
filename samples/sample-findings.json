@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Repeated failed logins for jdoe",
+    "severity": "high",
+    "confidence": "high",
+    "status": "confirmed",
+    "description": "Six failed VPN logins for jdoe from 203.0.113.10 within 6 minutes, followed by a success.",
+    "source": "log_analyzer",
+    "indicators": ["203.0.113.10", "jdoe"],
+    "recommendation": "Force password reset, review MFA, block or monitor 203.0.113.10."
+  },
+  {
+    "title": "Suspicious domain in phishing email",
+    "severity": "medium",
+    "confidence": "medium",
+    "status": "potential",
+    "description": "Domain login-update.evil-example.com appeared in a user-reported phishing email; not yet confirmed malicious.",
+    "source": "ioc_extractor",
+    "indicators": ["login-update.evil-example.com"],
+    "recommendation": "Submit to threat intel review; block at the email gateway if confirmed."
+  }
+]

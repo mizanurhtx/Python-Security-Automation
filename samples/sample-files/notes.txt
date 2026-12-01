@@ -1,0 +1,2 @@
+Synthetic log line 1
+Synthetic log line 2
