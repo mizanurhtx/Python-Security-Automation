@@ -137,11 +137,11 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, indent=2))
     elif args.directory:
         for record in result["files"]:
-            print(f'{record["sha256"]}  {record["path"]}')
+            print(f"{record['sha256']}  {record['path']}")
         for error in result["errors"]:
-            print(f'ERROR  {error["path"]}: {error["error"]}', file=sys.stderr)
+            print(f"ERROR  {error['path']}: {error['error']}", file=sys.stderr)
     else:
-        print(f'{result["sha256"]}  {result["path"]}')
+        print(f"{result['sha256']}  {result['path']}")
     return 0
 
 

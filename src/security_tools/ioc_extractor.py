@@ -37,9 +37,7 @@ logger = logging.getLogger(__name__)
 # while accepting real-world domains without a hardcoded TLD table.
 _LABEL = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
 _DOMAIN_RE = re.compile(rf"\b(?:{_LABEL}\.)+(?:[A-Za-z]{{2,}})\b")
-_URL_RE = re.compile(
-    r"\b(?:https?|hxxps?)://[^\s\"'<>]+", re.IGNORECASE
-)
+_URL_RE = re.compile(r"\b(?:https?|hxxps?)://[^\s\"'<>]+", re.IGNORECASE)
 _IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 _HASH_RE = re.compile(r"\b[0-9a-fA-F]{32}\b|\b[0-9a-fA-F]{40}\b|\b[0-9a-fA-F]{64}\b")
 _DEFANG_DOT = re.compile(r"\[\.\]")
@@ -109,14 +107,10 @@ def extract_iocs(text: str) -> dict[str, list[dict[str, str]]]:
     for match in _URL_RE.finditer(clean):
         value = match.group(0).rstrip(".,;:!?)")
         # Strip a trailing unmatched bracket/quote left by punctuation.
-        found["url"].setdefault(
-            value, {"type": "url", "value": value, "source": value}
-        )
+        found["url"].setdefault(value, {"type": "url", "value": value, "source": value})
 
     for match in _DOMAIN_RE.finditer(clean):
         value = match.group(0).lower()
-        if value in found["url"]:
-            continue
         if is_valid_domain(value):
             found["domain"].setdefault(
                 value, {"type": "domain", "value": value, "source": value}

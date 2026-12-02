@@ -27,8 +27,8 @@ def test_invalid_ipv4_rejected() -> None:
 
 def test_domain_validation() -> None:
     assert is_valid_domain("evil.example.com")
-    assert not is_valid_domain("report")          # bare word, no TLD
-    assert not is_valid_domain("example.")        # trailing dot only
+    assert not is_valid_domain("report")  # bare word, no TLD
+    assert not is_valid_domain("example.")  # trailing dot only
     assert not is_valid_domain("-bad.example.com")
     assert not is_valid_domain("a" * 64 + ".com")  # label too long
 

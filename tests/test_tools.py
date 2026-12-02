@@ -33,7 +33,7 @@ LOG_LINES = [
     '{"timestamp": "2026-11-30T08:05:00Z", "event": "auth_failure", "username": "jdoe", "source_ip": "203.0.113.10"}',
     '{"timestamp": "2026-11-30T09:00:00Z", "event": "auth_success", "username": "jdoe", "source_ip": "203.0.113.10"}',
     '{"timestamp": "2026-11-30T10:00:00Z", "event": "auth_success", "username": "asmith", "source_ip": "192.0.2.5"}',
-    'not json at all',
+    "not json at all",
     '{"timestamp": "2026-11-30T10:01:00Z", "event": "weird_event", "username": "asmith"}',
 ]
 
@@ -103,6 +103,7 @@ def test_analyze_missing_file(tmp_path: Path) -> None:
 
 # ---------------------------------------------------------------- ip_reputation
 
+
 def test_classify_public() -> None:
     result = classify_ip("8.8.8.8")
     assert result["classification"] == "public"
@@ -169,6 +170,7 @@ def test_cli_ip_reputation(capsys) -> None:
 
 # ---------------------------------------------------------------- report_generator
 
+
 def test_validate_finding_defaults() -> None:
     finding = validate_finding({"title": "Test"})
     assert finding["severity"] == "info"
@@ -200,7 +202,9 @@ def test_build_report_counts() -> None:
 
 
 def test_markdown_distinguishes_confirmed_vs_potential() -> None:
-    findings = [validate_finding({"title": "A", "severity": "high", "status": "confirmed"})]
+    findings = [
+        validate_finding({"title": "A", "severity": "high", "status": "confirmed"})
+    ]
     text = to_markdown(build_report(findings))
     assert "CONFIRMED" in text
     assert "1 confirmed" in text
@@ -208,7 +212,9 @@ def test_markdown_distinguishes_confirmed_vs_potential() -> None:
 
 def test_load_findings_round_trip(tmp_path: Path) -> None:
     path = tmp_path / "findings.json"
-    path.write_text(json.dumps([{"title": "X", "severity": "medium"}]), encoding="utf-8")
+    path.write_text(
+        json.dumps([{"title": "X", "severity": "medium"}]), encoding="utf-8"
+    )
     assert load_findings(path)[0]["title"] == "X"
 
 
@@ -221,6 +227,8 @@ def test_load_findings_bad_json(tmp_path: Path) -> None:
 
 def test_cli_report_generator(capsys, tmp_path: Path) -> None:
     findings = tmp_path / "f.json"
-    findings.write_text(json.dumps([{"title": "T1", "severity": "low"}]), encoding="utf-8")
+    findings.write_text(
+        json.dumps([{"title": "T1", "severity": "low"}]), encoding="utf-8"
+    )
     assert report_generator.main([str(findings)]) == 0
     assert "T1" in capsys.readouterr().out

@@ -15,7 +15,7 @@ Analysts often rely on ad-hoc one-off scripts that are untested, undocumented, a
 ## 3. Objectives
 
 - Provide six working defensive automation tools.
-- Prove correctness with automated tests (53 tests, all passing).
+- Prove correctness with automated tests (56 tests, all passing).
 - Use only the Python standard library for core functionality.
 - Run identically on Windows (PowerShell) and Linux.
 - Document exact commands and expected outputs.
@@ -56,7 +56,7 @@ Each tool is a single module with a `main(argv)` entry point returning an exit c
 ```text
 Python-Security-Automation/
 ├── src/security_tools/     # the six tools + __init__.py
-├── tests/                  # pytest suite (53 tests)
+├── tests/                  # pytest suite (56 tests)
 ├── samples/                # synthetic logs, text, files, findings
 ├── docs/                   # usage, log format, troubleshooting
 ├── scripts/                # helper scripts (see docs/usage.md)
@@ -124,13 +124,14 @@ See the architecture diagram in section 5. CLI output examples are captured verb
 ## 12. Testing Instructions
 
 ```bash
-python -m pytest -v        # 53 tests
+python -m pytest -v        # 56 tests
 python -m py_compile src/security_tools/*.py
 ruff check src tests
+ruff format --check src tests
 bandit -r src -ll
 ```
 
-Results as of 2026-12-01: **53 passed**, Ruff **all checks passed**, Bandit **0 issues**. Full output is in [TESTING.md](TESTING.md).
+Results as of 2026-12-02: **56 passed**, Ruff **all checks passed** (check + format), Bandit **0 issues**. Full output is in [TESTING.md](TESTING.md).
 
 **Continuous Integration.** Every push and pull request runs
 `.github/workflows/ci.yml` on Python 3.12: Ruff (`ruff check src tests`),
@@ -175,7 +176,7 @@ MIT License — see [LICENSE](LICENSE).
 | Area | Status |
 |---|---|
 | Implementation | Implemented and tested |
-| Tests | 53 passed (2026-12-01, Python 3.12.3) |
+| Tests | 56 passed (2026-12-02, Python 3.12.3) |
 | Lint (Ruff) | Clean |
 | Security scan (Bandit) | 0 issues |
-| CI | Workflow in `.github/workflows/ci.yml` — pytest, Ruff, and Bandit on every push and pull request. Not yet executed on GitHub as of 2026-12-01; local results: 53 passed, Ruff clean, Bandit 0 issues |
+| CI | Workflow in `.github/workflows/ci.yml` — pytest, Ruff, and Bandit on every push and pull request. Executed on GitHub 2026-12-02 — passing (latest run: success). Local results: 56 passed, Ruff check + format clean, Bandit 0 issues |

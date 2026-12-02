@@ -59,13 +59,22 @@ def _digest_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def create_baseline(root: Path) -> dict[str, Any]:
-    """Hash every regular file under ``root`` and build a baseline dict."""
+def create_baseline(
+    root: Path, exclude: frozenset[Path] | None = None
+) -> dict[str, Any]:
+    """Hash every regular file under ``root`` and build a baseline dict.
+
+    Paths in ``exclude`` (resolved absolute paths) are skipped — the
+    caller uses this to keep the baseline file itself (and its digest
+    file) out of the baseline when they live inside the scanned tree.
+    """
     if not root.exists() or not root.is_dir():
         raise BaselineError(f"Root must be an existing directory: {root}")
     files: dict[str, dict[str, Any]] = {}
     for entry in sorted(root.rglob("*")):
         if not entry.is_file():
+            continue
+        if exclude and entry.resolve() in exclude:
             continue
         record = hash_file(entry)
         stat = entry.stat()
@@ -87,7 +96,15 @@ def save_baseline(baseline: dict[str, Any], path: Path) -> None:
     The digest file lets later runs detect tampering with the
     baseline itself. The baseline file is also set read-only where
     the platform supports it (best effort; failure is logged, not fatal).
+    An existing baseline is made writable first so re-running the
+    baseline command over the same path works instead of failing
+    with a permission error.
     """
+    if path.exists():
+        try:
+            path.chmod(0o644)
+        except OSError as exc:
+            logger.debug("Could not make existing baseline writable: %s", exc)
     path.write_text(json.dumps(baseline, indent=2, sort_keys=True), encoding="utf-8")
     digest_path = _baseline_digest_path(path)
     digest_path.write_text(_digest_file(path) + "\n", encoding="utf-8")
@@ -130,15 +147,19 @@ def load_baseline(path: Path) -> dict[str, Any]:
     return baseline
 
 
-def compare(root: Path, baseline: dict[str, Any]) -> dict[str, Any]:
+def compare(
+    root: Path, baseline: dict[str, Any], exclude: frozenset[Path] | None = None
+) -> dict[str, Any]:
     """Compare the current state of ``root`` against ``baseline``.
 
     Returns ``{"added", "modified", "deleted", "unchanged",
     "checked_at_utc"}`` — each of the first four is a sorted list of
     relative paths. A file counts as modified when its hash differs;
-    size/mtime alone do not trigger a modification.
+    size/mtime alone do not trigger a modification. Paths in
+    ``exclude`` are skipped (the baseline file itself, when it lives
+    inside the scanned tree, must not show up as added or modified).
     """
-    current = create_baseline(root)
+    current = create_baseline(root, exclude=exclude)
     old_files = baseline["files"]
     new_files = current["files"]
     added = sorted(set(new_files) - set(old_files))
@@ -189,12 +210,24 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "baseline":
-            baseline = create_baseline(args.root)
+            # Keep the baseline file (and its digest) out of the scan
+            # when they live inside the directory being baselined,
+            # otherwise the baseline would always report itself modified.
+            out = args.out.resolve()
+            exclude = frozenset({out, _baseline_digest_path(args.out).resolve()})
+            baseline = create_baseline(args.root, exclude=exclude)
             save_baseline(baseline, args.out)
             print(f"Baseline created: {len(baseline['files'])} file(s) -> {args.out}")
             return 0
         baseline = load_baseline(args.baseline)
-        report = compare(args.root, baseline)
+        # The baseline file (and its digest) live in the scanned tree
+        # only when the operator put them there; either way, exclude
+        # them from the comparison so they never report as added.
+        baseline_path = args.baseline.resolve()
+        exclude = frozenset(
+            {baseline_path, _baseline_digest_path(args.baseline).resolve()}
+        )
+        report = compare(args.root, baseline, exclude=exclude)
     except BaselineError as exc:
         logger.error("%s", exc)
         return 1
@@ -202,8 +235,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, indent=2))
     else:
         summary = report["summary"]
-        print(f"Added: {summary['added']}, Modified: {summary['modified']}, "
-              f"Deleted: {summary['deleted']}, Unchanged: {summary['unchanged']}")
+        print(
+            f"Added: {summary['added']}, Modified: {summary['modified']}, "
+            f"Deleted: {summary['deleted']}, Unchanged: {summary['unchanged']}"
+        )
         for kind in ("added", "modified", "deleted"):
             for name in report[kind]:
                 print(f"  {kind.upper()}: {name}")

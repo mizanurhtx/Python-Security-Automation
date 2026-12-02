@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. Format follows Keep a Changelog.
 
+## [1.0.1] - 2026-12-02
+
+### Fixed
+
+- File-integrity baseline: re-running `baseline --out <same path>` no longer fails with a `PermissionError` for the file owner (the baseline file is read-only after the first run, so it is made writable before being overwritten). Also, the baseline file and its digest are now excluded from the scan when they live inside the directory being baselined, and from `check` comparisons, so they no longer show up as added or modified files.
+- Removed dead code in the IOC extractor (a domain-vs-URL guard that could never trigger).
+- Ran `ruff format` — 8 files were unformatted; `ruff format --check` now passes.
+
+### Changed
+
+- Test suite grew from 53 to 56 tests (3 new tests cover the baseline fixes above).
+- README and TESTING.md now state that GitHub Actions CI has executed and passes (latest run 2026-12-02, success), replacing the stale "not yet executed on GitHub" notes.
+- SECURITY.md now states that secret scanning, push protection, and Dependabot alerts are enabled, instead of saying they "should be enabled".
+
 ## [1.0.0] - 2026-12-01
 
 ### Added

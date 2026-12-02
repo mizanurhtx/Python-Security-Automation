@@ -125,8 +125,15 @@ def write_csv(report: dict[str, Any], path: Path) -> None:
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(
             handle,
-            fieldnames=["title", "severity", "confidence", "status",
-                        "source", "indicators", "recommendation"],
+            fieldnames=[
+                "title",
+                "severity",
+                "confidence",
+                "status",
+                "source",
+                "indicators",
+                "recommendation",
+            ],
         )
         writer.writeheader()
         for finding in report["findings"]:

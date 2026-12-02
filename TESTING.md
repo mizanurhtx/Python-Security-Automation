@@ -1,6 +1,6 @@
 # Testing Report — Python Security Automation
 
-Verification date: **2026-12-01**. Environment: Linux, Python **3.12.3**, pytest 9.2.0, Ruff 0.17.6, Bandit 1.9.4. All results below are real output from commands run in this environment; nothing is invented.
+Verification date: **2026-12-01**, re-verified **2026-12-02** after the fixes listed in CHANGELOG [1.0.1]. Environment: Linux, Python **3.12.3**, pytest 9.2.0, Ruff 0.17.6, Bandit 1.9.4. All results below are real output from commands run in this environment; nothing is invented.
 
 ## Test classification
 
@@ -12,9 +12,9 @@ Verification date: **2026-12-01**. Environment: Linux, Python **3.12.3**, pytest
 | ip_reputation (classification, private-IP refusal) | Implemented and tested |
 | report_generator (JSON/CSV/Markdown, confirmed vs potential) | Implemented and tested |
 | file_integrity (baseline, compare, tamper check) | Implemented and tested |
-| GitHub Actions CI workflow | Documentation only — workflow file exists but has not executed on GitHub (repository not yet published) |
+| GitHub Actions CI workflow | Implemented and tested — executed on GitHub 2026-12-02, latest run: success |
 
-## pytest — 53 passed, 0 failed
+## pytest — 56 passed, 0 failed
 
 Command: `.venv/bin/python -m pytest -v` (from the repository root)
 
@@ -33,6 +33,9 @@ tests/test_file_hash.py::test_compare_detects_added_modified_deleted PASSED
 tests/test_file_hash.py::test_tampered_baseline_rejected PASSED
 tests/test_file_hash.py::test_load_baseline_missing_raises PASSED
 tests/test_file_hash.py::test_cli_hash_file PASSED
+tests/test_file_hash.py::test_baseline_can_be_recreated_over_same_path PASSED
+tests/test_file_hash.py::test_baseline_file_excluded_when_inside_scanned_dir PASSED
+tests/test_file_hash.py::test_compare_ignores_baseline_files_in_scanned_dir PASSED
 tests/test_file_hash.py::test_cli_missing_file_returns_1 PASSED
 tests/test_ioc_extractor.py::test_valid_ipv4_accepted PASSED
 tests/test_ioc_extractor.py::test_invalid_ipv4_rejected PASSED
@@ -73,7 +76,7 @@ tests/test_tools.py::test_load_findings_round_trip PASSED
 tests/test_tools.py::test_load_findings_bad_json PASSED
 tests/test_tools.py::test_cli_report_generator PASSED
 
-============================== 53 passed in 0.10s ==============================
+============================== 56 passed in 0.10s ==============================
 ```
 
 ## Compile check
@@ -83,6 +86,7 @@ Command: `.venv/bin/python -m py_compile src/security_tools/*.py` — exit 0, no
 ## Ruff
 
 Command: `.venv/bin/ruff check src tests` — **All checks passed!**
+Command: `.venv/bin/ruff format --check src tests` — **10 files already formatted** (re-verified 2026-12-02; an earlier run found 8 files unformatted and they were reformatted with `ruff format`, tests re-run after).
 (An initial run found 24 findings — unused imports and lines over 88 characters. All were fixed in the source; the remaining E501 findings in test fixture strings are covered by a documented per-file ignore in `pyproject.toml`.)
 
 ## Bandit
@@ -111,4 +115,4 @@ All six tools were run against `samples/` and produced the outputs documented in
 ## Not tested
 
 - Windows PowerShell execution: commands are documented but were not run on Windows in this environment (Linux only). The code uses `pathlib` and has no POSIX-only calls, but Windows execution should be confirmed before claiming it.
-- GitHub Actions CI: workflow file present, not yet executed on GitHub.
+- GitHub Actions CI: executed on GitHub 2026-12-02 (latest run: success); see the CI badge in the README.

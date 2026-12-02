@@ -87,9 +87,7 @@ def parse_log_file(path: Path) -> dict[str, Any]:
                 malformed += 1
                 logger.warning("Skipping non-object record on line %d", total)
                 continue
-            record["_parsed_timestamp"] = parse_timestamp(
-                record.get("timestamp", "")
-            )
+            record["_parsed_timestamp"] = parse_timestamp(record.get("timestamp", ""))
             events.append(record)
     return {"events": events, "malformed": malformed, "total_lines": total}
 
@@ -231,10 +229,18 @@ def build_parser() -> argparse.ArgumentParser:
         description="Analyze JSONL authentication logs for brute-force activity."
     )
     parser.add_argument("path", type=Path, help="JSONL log file to analyze.")
-    parser.add_argument("--threshold", type=int, default=DEFAULT_THRESHOLD,
-                        help="Failures that trigger a finding (default 5).")
-    parser.add_argument("--window", type=int, default=DEFAULT_WINDOW_MINUTES,
-                        help="Sliding window in minutes (default 10).")
+    parser.add_argument(
+        "--threshold",
+        type=int,
+        default=DEFAULT_THRESHOLD,
+        help="Failures that trigger a finding (default 5).",
+    )
+    parser.add_argument(
+        "--window",
+        type=int,
+        default=DEFAULT_WINDOW_MINUTES,
+        help="Sliding window in minutes (default 10).",
+    )
     parser.add_argument("--json", action="store_true", help="Emit JSON output.")
     return parser
 
@@ -253,15 +259,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(report, indent=2, default=str))
     else:
-        print(f"Analyzed {report['parsed_events']} events "
-              f"({report['malformed_lines']} malformed lines skipped)")
+        print(
+            f"Analyzed {report['parsed_events']} events "
+            f"({report['malformed_lines']} malformed lines skipped)"
+        )
         print(f"Event counts: {report['event_counts']}")
         print(f"Findings: {report['finding_count']}")
         for finding in report["findings"]:
             subject = finding.get("key") or finding.get("username", "")
             detail = f" ({finding['key_type']})" if "key_type" in finding else ""
-            print(f"  [{finding['severity']}] {finding['type']}: "
-                  f"{subject}{detail}")
+            print(f"  [{finding['severity']}] {finding['type']}: {subject}{detail}")
     return 0
 
 

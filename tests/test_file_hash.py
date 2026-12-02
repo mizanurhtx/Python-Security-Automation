@@ -84,7 +84,10 @@ def test_compare_no_changes(tmp_path: Path) -> None:
     baseline = create_baseline(tmp_path)
     report = compare(tmp_path, baseline)
     assert report["summary"] == {
-        "added": 0, "modified": 0, "deleted": 0, "unchanged": 1,
+        "added": 0,
+        "modified": 0,
+        "deleted": 0,
+        "unchanged": 1,
     }
 
 
@@ -126,6 +129,54 @@ def test_cli_hash_file(capsys, tmp_path: Path) -> None:
     target.write_text("x")
     assert file_hash.main([str(target)]) == 0
     assert hashlib.sha256(b"x").hexdigest() in capsys.readouterr().out
+
+
+def test_baseline_can_be_recreated_over_same_path(tmp_path: Path) -> None:
+    # save_baseline sets the file read-only; re-running the baseline
+    # command over the same path must still work (it used to crash
+    # with PermissionError for non-root users).
+    (tmp_path / "a.txt").write_text("hello")
+    out = tmp_path / "baseline.json"
+    save_baseline(create_baseline(tmp_path), out)
+    save_baseline(create_baseline(tmp_path), out)
+    loaded = load_baseline(out)
+    assert "a.txt" in loaded["files"]
+    assert loaded["files"]["a.txt"]["sha256"] == hash_file(tmp_path / "a.txt")["sha256"]
+
+
+def test_baseline_file_excluded_when_inside_scanned_dir(tmp_path: Path) -> None:
+    # Writing the baseline inside the directory being scanned must not
+    # include the baseline (or its digest) in the baseline itself.
+    (tmp_path / "a.txt").write_text("hello")
+    out = tmp_path / "baseline.json"
+    baseline = create_baseline(
+        tmp_path,
+        exclude=frozenset(
+            {out.resolve(), out.with_suffix(out.suffix + ".sha256").resolve()}
+        ),
+    )
+    assert "baseline.json" not in baseline["files"]
+    assert "baseline.json.sha256" not in baseline["files"]
+    assert list(baseline["files"]) == ["a.txt"]
+
+
+def test_compare_ignores_baseline_files_in_scanned_dir(tmp_path: Path) -> None:
+    # A check against a baseline stored inside the scanned directory
+    # must not report the baseline or its digest as added files.
+    (tmp_path / "a.txt").write_text("hello")
+    out = tmp_path / "baseline.json"
+    save_baseline(create_baseline(tmp_path), out)
+    baseline = load_baseline(out)
+    digest = out.with_suffix(out.suffix + ".sha256")
+    report = compare(
+        tmp_path, baseline, exclude=frozenset({out.resolve(), digest.resolve()})
+    )
+    assert report["summary"] == {
+        "added": 0,
+        "modified": 0,
+        "deleted": 0,
+        "unchanged": 1,
+    }
 
 
 def test_cli_missing_file_returns_1(capsys) -> None:
