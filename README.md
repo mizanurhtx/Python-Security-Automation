@@ -1,5 +1,7 @@
 # Python Security Automation
 
+[![CI](https://github.com/mizanurhtx/Python-Security-Automation/actions/workflows/ci.yml/badge.svg)](https://github.com/mizanurhtx/Python-Security-Automation/actions/workflows/ci.yml)
+
 Defensive security automation utilities written in Python 3 using only the standard library. Six small, tested tools a SOC analyst or detection engineer can run on Windows or Linux without an API key, a cloud account, or any third-party service.
 
 ## 1. Overview
@@ -130,6 +132,12 @@ bandit -r src -ll
 
 Results as of 2026-12-01: **53 passed**, Ruff **all checks passed**, Bandit **0 issues**. Full output is in [TESTING.md](TESTING.md).
 
+**Continuous Integration.** Every push and pull request runs
+`.github/workflows/ci.yml` on Python 3.12: Ruff (`ruff check src tests`),
+Bandit (`bandit -r src -ll`), then the full pytest suite
+(`pytest -v`). The badge at the top of this README shows the latest
+result.
+
 ## 13. Security Considerations
 
 - No hardcoded credentials anywhere; no network calls in local mode.
@@ -170,4 +178,4 @@ MIT License — see [LICENSE](LICENSE).
 | Tests | 53 passed (2026-12-01, Python 3.12.3) |
 | Lint (Ruff) | Clean |
 | Security scan (Bandit) | 0 issues |
-| CI | Workflow defined in `.github/workflows/ci.yml` — not yet executed on GitHub (repository not published) |
+| CI | Workflow in `.github/workflows/ci.yml` — pytest, Ruff, and Bandit on every push and pull request. Not yet executed on GitHub as of 2026-12-01; local results: 53 passed, Ruff clean, Bandit 0 issues |
