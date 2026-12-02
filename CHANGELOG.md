@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Format follows Keep a Changelog.
 
-## [1.0.1] - 2026-12-02
+## [1.0.1] - 2026-12-01 (CI run recorded by GitHub as 2026-12-02 00:03 UTC)
 
 ### Fixed
 
@@ -13,7 +13,7 @@ All notable changes to this project are documented here. Format follows Keep a C
 ### Changed
 
 - Test suite grew from 53 to 56 tests (3 new tests cover the baseline fixes above).
-- README and TESTING.md now state that GitHub Actions CI has executed and passes (latest run 2026-12-02, success), replacing the stale "not yet executed on GitHub" notes.
+- README and TESTING.md now state that GitHub Actions CI has executed and passes (latest run 2026-12-01, 18:03 CST — GitHub recorded 2026-12-02 00:03 UTC, success), replacing the stale "not yet executed on GitHub" notes.
 - SECURITY.md now states that secret scanning, push protection, and Dependabot alerts are enabled, instead of saying they "should be enabled".
 
 ## [1.0.0] - 2026-12-01

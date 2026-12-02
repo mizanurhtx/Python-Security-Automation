@@ -1,6 +1,6 @@
 # Testing Report — Python Security Automation
 
-Verification date: **2026-12-01**, re-verified **2026-12-02** after the fixes listed in CHANGELOG [1.0.1]. Environment: Linux, Python **3.12.3**, pytest 9.2.0, Ruff 0.17.6, Bandit 1.9.4. All results below are real output from commands run in this environment; nothing is invented.
+Verification date: **2026-12-01**, re-verified **2026-12-01** after the fixes listed in CHANGELOG [1.0.1]. Environment: Linux, Python **3.12.3**, pytest 9.2.0, Ruff 0.17.6, Bandit 1.9.4. All results below are real output from commands run in this environment; nothing is invented.
 
 ## Test classification
 
@@ -12,7 +12,7 @@ Verification date: **2026-12-01**, re-verified **2026-12-02** after the fixes li
 | ip_reputation (classification, private-IP refusal) | Implemented and tested |
 | report_generator (JSON/CSV/Markdown, confirmed vs potential) | Implemented and tested |
 | file_integrity (baseline, compare, tamper check) | Implemented and tested |
-| GitHub Actions CI workflow | Implemented and tested — executed on GitHub 2026-12-02, latest run: success |
+| GitHub Actions CI workflow | Implemented and tested — executed on GitHub 2026-12-01 (CST; GitHub recorded 2026-12-02 00:03 UTC), latest run: success |
 
 ## pytest — 56 passed, 0 failed
 
@@ -115,4 +115,4 @@ All six tools were run against `samples/` and produced the outputs documented in
 ## Not tested
 
 - Windows PowerShell execution: commands are documented but were not run on Windows in this environment (Linux only). The code uses `pathlib` and has no POSIX-only calls, but Windows execution should be confirmed before claiming it.
-- GitHub Actions CI: executed on GitHub 2026-12-02 (latest run: success); see the CI badge in the README.
+- GitHub Actions CI: executed on GitHub 2026-12-01 (CST; GitHub recorded 2026-12-02 00:03 UTC) (latest run: success); see the CI badge in the README.

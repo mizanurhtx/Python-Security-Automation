@@ -139,7 +139,7 @@ ruff format --check src tests
 bandit -r src -ll
 ```
 
-Results as of 2026-12-02: **56 passed**, Ruff **all checks passed** (check + format), Bandit **0 issues**. Full output is in [TESTING.md](TESTING.md).
+Results as of 2026-12-01: **56 passed**, Ruff **all checks passed** (check + format), Bandit **0 issues**. Full output is in [TESTING.md](TESTING.md).
 
 **Continuous Integration.** Every push and pull request runs
 `.github/workflows/ci.yml` on Python 3.12: Ruff (`ruff check src tests`),
@@ -184,7 +184,7 @@ MIT License — see [LICENSE](LICENSE).
 | Area | Status |
 |---|---|
 | Implementation | Implemented and tested |
-| Tests | 56 passed (2026-12-02, Python 3.12.3) |
+| Tests | 56 passed (2026-12-01, Python 3.12.3) |
 | Lint (Ruff) | Clean |
 | Security scan (Bandit) | 0 issues |
-| CI | Workflow in `.github/workflows/ci.yml` — pytest, Ruff, and Bandit on every push and pull request. Executed on GitHub 2026-12-02 — passing (latest run: success). Local results: 56 passed, Ruff check + format clean, Bandit 0 issues |
+| CI | Workflow in `.github/workflows/ci.yml` — pytest, Ruff, and Bandit on every push and pull request. Executed on GitHub 2026-12-01 (CST; GitHub recorded 2026-12-02 00:03 UTC) — passing (latest run: success). Local results: 56 passed, Ruff check + format clean, Bandit 0 issues |
