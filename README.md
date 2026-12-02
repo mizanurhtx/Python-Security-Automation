@@ -119,6 +119,14 @@ Full commands with expected output are in [docs/usage.md](docs/usage.md).
 
 ## 11. Screenshots or Diagrams
 
+![All six tools running](docs/images/tools-running.png)
+
+*All six tools running against the bundled synthetic samples — `bash scripts/run-samples.sh` (Python 3.12.3, run 2026-12-01). File hash, IOC extraction, log analysis, IP reputation, report generation, and file-integrity baseline + check. Output is verbatim; the commands are in [docs/usage.md](docs/usage.md).*
+
+![Test suite passing](docs/images/tests.png)
+
+*`pytest tests/ -v` (last 38 lines) — 56 passed in 0.22s. Full verbatim output is in [TESTING.md](TESTING.md).*
+
 See the architecture diagram in section 5. CLI output examples are captured verbatim in [docs/usage.md](docs/usage.md) and [TESTING.md](TESTING.md) — they are real program output, not mock-ups.
 
 ## 12. Testing Instructions
