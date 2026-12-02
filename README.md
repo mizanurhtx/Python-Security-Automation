@@ -127,7 +127,7 @@ Full commands with expected output are in [docs/usage.md](docs/usage.md).
 
 *`pytest tests/ -v` (last 38 lines) — 56 passed in 0.22s. Full verbatim output is in [TESTING.md](TESTING.md).*
 
-See the architecture diagram in section 5. CLI output examples are captured verbatim in [docs/usage.md](docs/usage.md) and [TESTING.md](TESTING.md) — they are real program output, not mock-ups.
+See the architecture diagram in section 5. CLI output examples are captured verbatim in [docs/usage.md](docs/usage.md) and [TESTING.md](TESTING.md) — they are real program output, not mock-ups. A step-by-step demonstration script (setup, run all six tools, run the tests, run one tool by hand): [docs/demonstrations/python-tools-demo.md](docs/demonstrations/python-tools-demo.md).
 
 ## 12. Testing Instructions
 
