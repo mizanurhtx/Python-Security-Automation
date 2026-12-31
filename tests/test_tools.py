@@ -232,3 +232,36 @@ def test_cli_report_generator(capsys, tmp_path: Path) -> None:
     )
     assert report_generator.main([str(findings)]) == 0
     assert "T1" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("minute, expected", [(1, 1), (2, 0), (3, 0)])
+def test_auth_sequence_uses_event_time(minute, expected):
+    pair = {"username": "pat", "source_ip": "192.0.2.5"}
+    good = parse_timestamp("2026-12-01T10:02:00Z")
+    bad = parse_timestamp(f"2026-12-01T11:0{minute}:00+01:00")
+    success = dict(pair, event="auth_success", _parsed_timestamp=good)
+    failure = dict(pair, event="auth_failure", _parsed_timestamp=bad)
+    for events in ([success, failure], [failure, success]):
+        assert len(detect_unusual_auth(events)) == expected
+
+
+def test_skip_structured_field_values(tmp_path):
+    path = tmp_path / "example.jsonl"
+    path.write_text('{"event":[]}\n{"username":{}}\n' + LOG_LINES[0], encoding="utf-8")
+    result = parse_log_file(path)
+    assert result["malformed"] == 2
+    assert len(result["events"]) == 1
+
+
+def test_inclusive_sliding_boundary():
+    events = [
+        {
+            "username": "pat",
+            "event": "auth_failure",
+            "_parsed_timestamp": parse_timestamp(f"2026-12-01T10:{minute}:00Z"),
+        }
+        for minute in ("21", "11", "00")
+    ]
+    finding = detect_brute_force(events, threshold=2, window_minutes=10)
+    assert len(finding) == 1
+    assert finding[0]["first_seen"] == "2026-12-01T10:11:00+00:00"

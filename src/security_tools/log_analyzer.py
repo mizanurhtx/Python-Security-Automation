@@ -10,7 +10,7 @@ Log format (see docs/log-format.md)::
      "destination": "vpn-gw-01", "auth_method": "password"}
 
 Supported ``event`` values: ``auth_success``, ``auth_failure``.
-Any other value is counted as ``unknown_event`` and ignored for
+Other event names keep their own counts and are ignored for
 detection purposes. Malformed lines are counted, logged, and
 skipped — they never abort the analysis.
 
@@ -58,7 +58,10 @@ def parse_timestamp(value: str) -> datetime | None:
         return None
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+    try:
+        return parsed.astimezone(timezone.utc)
+    except OverflowError:
+        return None
 
 
 def parse_log_file(path: Path) -> dict[str, Any]:
@@ -86,6 +89,11 @@ def parse_log_file(path: Path) -> dict[str, Any]:
             if not isinstance(record, dict):
                 malformed += 1
                 logger.warning("Skipping non-object record on line %d", total)
+                continue
+            keys = ("event", "username", "source_ip")
+            if any(not isinstance(record.get(k, ""), str) for k in keys):
+                malformed += 1
+                logger.warning("Skipping invalid field type on line %d", total)
                 continue
             record["_parsed_timestamp"] = parse_timestamp(record.get("timestamp", ""))
             events.append(record)
@@ -121,8 +129,11 @@ def detect_brute_force(
             grouped[str(key)].append(stamp)
         for key, stamps in grouped.items():
             stamps.sort()
+            end = 0
             for start_index, start in enumerate(stamps):
-                count = sum(1 for s in stamps[start_index:] if s - start <= window)
+                while end < len(stamps) and stamps[end] - start <= window:
+                    end += 1
+                count = end - start_index
                 if count >= threshold:
                     findings.append(
                         {
@@ -147,16 +158,18 @@ def detect_unusual_auth(
     """Flag unusual authentication activity.
 
     * ``success_after_failures``: a successful login from an IP
-      that had failures for the same user earlier in the file.
+      that had failures for the same user at an earlier timestamp.
     * ``off_hours_login``: a successful login outside
       ``business_hours`` (UTC hours, start inclusive, end exclusive).
     """
-    failed_pairs: set[tuple[str, str]] = set()
+    earliest: dict[tuple[str, str], datetime] = {}
     for event in events:
-        if event.get("event") == "auth_failure":
-            failed_pairs.add(
-                (str(event.get("username", "")), str(event.get("source_ip", "")))
-            )
+        stamp = event.get("_parsed_timestamp")
+        if event.get("event") != "auth_failure" or stamp is None:
+            continue
+        pair = (event.get("username", ""), event.get("source_ip", ""))
+        if all(part.strip() for part in pair):
+            earliest[pair] = min(stamp, earliest.get(pair, stamp))
     findings: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
     for event in events:
@@ -164,7 +177,14 @@ def detect_unusual_auth(
             continue
         user = str(event.get("username", ""))
         ip = str(event.get("source_ip", ""))
-        if (user, ip) in failed_pairs and (user, ip) not in seen:
+        stamp = event.get("_parsed_timestamp")
+        failure = earliest.get((user, ip))
+        if (
+            failure is not None
+            and stamp is not None
+            and failure < stamp
+            and (user, ip) not in seen
+        ):
             seen.add((user, ip))
             findings.append(
                 {
@@ -177,7 +197,6 @@ def detect_unusual_auth(
                     "failed authentication for this user.",
                 }
             )
-        stamp = event.get("_parsed_timestamp")
         if stamp is not None and not (
             business_hours[0] <= stamp.hour < business_hours[1]
         ):
